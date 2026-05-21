@@ -10,561 +10,272 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --fri: #2563eb;
-    --fri-light: #dbeafe;
-    --sat: #16a34a;
-    --sat-light: #dcfce7;
-    --sun: #dc2626;
-    --sun-light: #fee2e2;
-    --bg: #faf9f6;
-    --text: #1a1714;
-    --muted: #6b6560;
-    --border: #e5e2dc;
-    --card: #ffffff;
+    --fri:#2563eb; --fri-light:#dbeafe;
+    --sat:#16a34a; --sat-light:#dcfce7;
+    --sun:#dc2626; --sun-light:#fee2e2;
+    --bg:#faf9f6; --text:#1a1714; --muted:#6b6560;
+    --border:#e5e2dc; --card:#fff;
   }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-
-  /* HEADER */
-  header {
-    background: #1a1714;
-    color: white;
-    padding: 2.5rem 2rem 2rem;
-    position: relative;
-    overflow: hidden;
-  }
-  header::before {
-    content: '';
-    position: absolute;
-    top: -60px; right: -60px;
-    width: 220px; height: 220px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.04);
-  }
-  header::after {
-    content: '';
-    position: absolute;
-    bottom: -40px; left: 30%;
-    width: 140px; height: 140px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.03);
-  }
-  .header-eyebrow {
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.5);
-    margin-bottom: 0.5rem;
-  }
-  header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1.8rem, 4vw, 2.8rem);
-    line-height: 1.15;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-  }
-  header h1 em {
-    font-style: italic;
-    color: rgba(255,255,255,0.7);
-  }
-  .header-meta {
-    font-size: 0.85rem;
-    color: rgba(255,255,255,0.5);
-    margin-top: 0.75rem;
-  }
-  .day-badges {
-    display: flex; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap;
-  }
-  .badge {
-    padding: 0.3rem 0.9rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-  }
-  .badge-fri { background: var(--fri); color: white; }
-  .badge-sat { background: var(--sat); color: white; }
-  .badge-sun { background: var(--sun); color: white; }
-
-  /* LAYOUT */
-  .main-layout {
-    display: grid;
-    grid-template-columns: 1fr 420px;
-    gap: 0;
-    height: calc(100vh - 160px);
-    min-height: 600px;
-  }
-
-  /* MAP */
-  #map {
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-
-  /* SIDEBAR */
-  .sidebar {
-    background: var(--card);
-    overflow-y: auto;
-    border-left: 1px solid var(--border);
-    scroll-behavior: smooth;
-  }
-  .sidebar::-webkit-scrollbar { width: 4px; }
-  .sidebar::-webkit-scrollbar-track { background: transparent; }
-  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-  /* DAY SECTIONS */
-  .day-section {
-    border-bottom: 1px solid var(--border);
-  }
-  .day-header {
-    padding: 1.1rem 1.4rem 0.9rem;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    cursor: pointer;
-    user-select: none;
-    transition: opacity 0.15s;
-  }
-  .day-header:hover { opacity: 0.85; }
-  .day-header.fri { background: var(--fri-light); border-left: 4px solid var(--fri); }
-  .day-header.sat { background: var(--sat-light); border-left: 4px solid var(--sat); }
-  .day-header.sun { background: var(--sun-light); border-left: 4px solid var(--sun); }
-  .day-dot {
-    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
-  }
-  .fri .day-dot { background: var(--fri); }
-  .sat .day-dot { background: var(--sat); }
-  .sun .day-dot { background: var(--sun); }
-  .day-title-block { flex: 1; }
-  .day-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .day-name {
-    font-family: 'Playfair Display', serif;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .day-toggle { font-size: 0.8rem; color: var(--muted); }
-
-  /* STOPS */
-  .stops-list { padding: 0.5rem 0; }
-  .stop-card {
-    padding: 0.9rem 1.4rem;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: background 0.15s;
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 0.75rem;
-    align-items: start;
-  }
-  .stop-card:last-child { border-bottom: none; }
-  .stop-card:hover { background: #f5f4f1; }
-  .stop-card.active { background: #f0ede8; }
-  .stop-num {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: white;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .fri-color { background: var(--fri); }
-  .sat-color { background: var(--sat); }
-  .sun-color { background: var(--sun); }
-
-  .stop-time {
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 0.15rem;
-  }
-  .stop-name {
-    font-weight: 500;
-    font-size: 0.9rem;
-    line-height: 1.3;
-    margin-bottom: 0.25rem;
-  }
-  .stop-desc {
-    font-size: 0.78rem;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .stop-img {
-    width: 100%;
-    height: 110px;
-    object-fit: cover;
-    border-radius: 6px;
-    margin-top: 0.5rem;
-    display: block;
-  }
-  .stop-img-placeholder {
-    width: 100%;
-    height: 80px;
-    background: var(--border);
-    border-radius: 6px;
-    margin-top: 0.5rem;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.7rem;
-    color: var(--muted);
-  }
-
-  /* POPUP */
-  .leaflet-popup-content-wrapper {
-    border-radius: 10px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
-    padding: 0;
-    overflow: hidden;
-    max-width: 240px;
-  }
-  .leaflet-popup-content { margin: 0; width: 240px !important; }
-  .popup-img {
-    width: 100%; height: 130px; object-fit: cover; display: block;
-  }
-  .popup-body { padding: 0.75rem 0.9rem; }
-  .popup-time { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-  .popup-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; margin: 0.15rem 0 0.3rem; }
-  .popup-note { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
-
-  /* MOBILE */
-  @media (max-width: 768px) {
-    .main-layout {
-      grid-template-columns: 1fr;
-      grid-template-rows: 45vh 1fr;
-      height: auto;
-    }
-    #map { height: 45vh; }
-    .sidebar { height: 55vh; overflow-y: auto; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);}
+  header{background:#1a1714;color:white;padding:1.5rem 1.25rem 1.25rem;}
+  .eyebrow{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.4rem;}
+  header h1{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,5vw,2.4rem);line-height:1.15;font-weight:700;}
+  header h1 em{font-style:italic;color:rgba(255,255,255,.65);}
+  .hmeta{font-size:.78rem;color:rgba(255,255,255,.45);margin-top:.5rem;}
+  .badges{display:flex;gap:.4rem;margin-top:1rem;flex-wrap:wrap;}
+  .badge{padding:.25rem .75rem;border-radius:999px;font-size:.7rem;font-weight:500;}
+  .bf{background:var(--fri);color:#fff;} .bs{background:var(--sat);color:#fff;} .bu{background:var(--sun);color:#fff;}
+  .layout{display:grid;grid-template-columns:1fr 400px;height:calc(100vh - 145px);min-height:500px;}
+  #map{width:100%;height:100%;z-index:1;}
+  .sidebar{background:var(--card);overflow-y:auto;border-left:1px solid var(--border);}
+  .sidebar::-webkit-scrollbar{width:4px;}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .day-sec{border-bottom:1px solid var(--border);}
+  .day-hd{padding:.9rem 1.2rem;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:.6rem;cursor:pointer;user-select:none;}
+  .day-hd.fri{background:var(--fri-light);border-left:4px solid var(--fri);}
+  .day-hd.sat{background:var(--sat-light);border-left:4px solid var(--sat);}
+  .day-hd.sun{background:var(--sun-light);border-left:4px solid var(--sun);}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .fri .dot{background:var(--fri);} .sat .dot{background:var(--sat);} .sun .dot{background:var(--sun);}
+  .dtb{flex:1;}
+  .dlabel{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+  .dname{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;}
+  .dtog{font-size:.75rem;color:var(--muted);}
+  .card{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;display:grid;grid-template-columns:30px 1fr;gap:.65rem;align-items:start;}
+  .card:last-child{border-bottom:none;}
+  .card:hover,.card:active{background:#f5f4f1;}
+  .card.active{background:#ede9e4;}
+  .num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;}
+  .nf{background:var(--fri);} .ns{background:var(--sat);} .nu{background:var(--sun);}
+  .stime{font-size:.6rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.1rem;}
+  .sname{font-weight:500;font-size:.88rem;line-height:1.3;margin-bottom:.2rem;}
+  .sdesc{font-size:.75rem;color:var(--muted);line-height:1.5;}
+  .simg{width:100%;height:110px;object-fit:cover;border-radius:6px;margin-top:.5rem;display:block;background:#e5e2dc;}
+  .tag{display:inline-block;margin-top:.35rem;padding:.15rem .5rem;border-radius:999px;font-size:.6rem;font-weight:600;background:#fef9c3;color:#854d0e;}
+  .leaflet-popup-content-wrapper{border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:0;overflow:hidden;}
+  .leaflet-popup-content{margin:0!important;width:220px!important;}
+  .pb{padding:.65rem .8rem;}
+  .pt{font-size:.6rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+  .pn{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;margin:.1rem 0 .25rem;}
+  .pd{font-size:.72rem;color:var(--muted);line-height:1.5;}
+  @media(max-width:700px){
+    header{padding:1.1rem 1rem 1rem;}
+    .layout{display:flex;flex-direction:column;height:auto;}
+    #map{height:52vw;min-height:220px;max-height:320px;width:100%;}
+    .sidebar{border-left:none;border-top:1px solid var(--border);}
+    .simg{height:150px;}
   }
 </style>
 </head>
 <body>
-
 <header>
-  <div class="header-eyebrow">22. – 24. Mai 2026 · 5 Personen</div>
-  <h1>Düsseldorf<br><em>Kunst, Kultur & Natur</em></h1>
-  <p class="header-meta">Me and All Hotel · Ankunft 08:10 · Abflug 19:15</p>
-  <div class="day-badges">
-    <span class="badge badge-fri">Freitag – Ankunft & Altstadt</span>
-    <span class="badge badge-sat">Samstag – Rhein & Urban Art</span>
-    <span class="badge badge-sun">Sonntag – Flanieren & Abreise</span>
+  <div class="eyebrow">22. – 24. Mai 2026 · 5 Personen</div>
+  <h1>Düsseldorf<br><em>Kunst, Kultur &amp; Natur</em></h1>
+  <p class="hmeta">Me and All Hotel · Ankunft 08:10 · Abflug 19:15</p>
+  <div class="badges">
+    <span class="badge bf">Freitag – Ankunft, Kö &amp; Blaue Stunde</span>
+    <span class="badge bs">Samstag – Rhein, Medienhafen &amp; Urban Art</span>
+    <span class="badge bu">Sonntag – Nordpark &amp; Abreise</span>
   </div>
 </header>
 
-<div class="main-layout">
+<div class="layout">
   <div id="map"></div>
-  <div class="sidebar" id="sidebar">
+  <div class="sidebar">
 
     <!-- FREITAG -->
-    <div class="day-section" id="day-fri">
-      <div class="day-header fri" onclick="toggleDay('fri')">
-        <div class="day-dot"></div>
-        <div class="day-title-block">
-          <div class="day-label">Tag 1 · Freitag 22.05.</div>
-          <div class="day-name">Ankunft, Little Tokyo &amp; Altstadt</div>
-        </div>
-        <span class="day-toggle" id="toggle-fri">▲</span>
+    <div class="day-sec">
+      <div class="day-hd fri" onclick="toggleDay('fri')">
+        <div class="dot"></div>
+        <div class="dtb"><div class="dlabel">Tag 1 · Freitag 22.05.</div><div class="dname">Ankunft, Little Tokyo, Kö &amp; Blaue Stunde</div></div>
+        <span class="dtog" id="tog-fri">▲</span>
       </div>
-      <div class="stops-list" id="stops-fri">
+      <div id="day-fri">
 
-        <div class="stop-card" onclick="flyTo(51.2239,6.7871,0)">
-          <div class="stop-num fri-color">🏨</div>
-          <div>
-            <div class="stop-time">10:00 Uhr</div>
-            <div class="stop-name">Me and All Hotel</div>
-            <div class="stop-desc">Check-in, Gepäck abgeben. Direkt in Little Tokyo!</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/places/ANXAkqGWnWb7Chgskv-KRW405DTf_7yoaQPnLVKvPqzWKIUe4hjw-hx3jhxBXFASuLpjNGdaAtSeYE_6TZ8rTBgZrQ7wGeg0615QsMo=s800-w800-h600" alt="Me and All Hotel" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(0)"><div class="num nf">🏨</div><div>
+          <div class="stime">10:00 Uhr</div><div class="sname">Me and All Hotel</div>
+          <div class="sdesc">Check-in, Gepäck abgeben. Direkt in Little Tokyo!</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/places/ANXAkqGWnWb7Chgskv-KRW405DTf_7yoaQPnLVKvPqzWKIUe4hjw-hx3jhxBXFASuLpjNGdaAtSeYE_6TZ8rTBgZrQ7wGeg0615QsMo=s800-w800-h600" alt="Me and All Hotel" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2237,6.788,1)">
-          <div class="stop-num fri-color">1</div>
-          <div>
-            <div class="stop-time">10:30 Uhr · 60 Min</div>
-            <div class="stop-name">Little Tokyo – Immermannstraße</div>
-            <div class="stop-desc">Europas größtes japanisches Viertel. Takumi für Ramen, Yabase für Donburi. Japanische Supermärkte &amp; Takoyaki-Stände.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMuSGbNSqBt3JbGoBlB0f8DpIvX6qpFRwwwqp2vCF9C4KpLbDQHQLw5mDfucrK6fDOSKx_ygMATBkhMRj2AAB1S8dHlONOUs_HpOliJdmAMH-sy5JYhP4eAr5--_n15DbZbbKfgmOtWnm47DC0=s800-w768-h600" alt="Little Tokyo" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(1)"><div class="num nf">1</div><div>
+          <div class="stime">10:30 Uhr · 60 Min</div><div class="sname">Little Tokyo – Immermannstraße</div>
+          <div class="sdesc">Europas größtes japanisches Viertel. Ramen bei Takumi, Donburi bei Yabase, Takoyaki-Stände.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMuSGbNSqBt3JbGoBlB0f8DpIvX6qpFRwwwqp2vCF9C4KpLbDQHQLw5mDfucrK6fDOSKx_ygMATBkhMRj2AAB1S8dHlONOUs_HpOliJdmAMH-sy5JYhP4eAr5--_n15DbZbbKfgmOtWnm47DC0=s800-w800-h600" alt="Little Tokyo" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2219,6.7793,2)">
-          <div class="stop-num fri-color">2</div>
-          <div>
-            <div class="stop-time">12:00 Uhr · 45 Min</div>
-            <div class="stop-name">Königsallee</div>
-            <div class="stop-desc">Prachtboulevard mit Stadtgraben, Schwänen &amp; Luxusboutiquen. Ende Mai sind die Gartenanlagen in voller Blüte.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPycINVKTlV1tB5Yh8dl9IUNHCpL9e6jhvP9L05Rh0hKLV3-Gs1UADMlig6vbUlpcKiO4afCV4zeJvdAVQrF2fICcwZ4dW-eb6-_tiTOYHsJankcm32IbPXmAhm4iD9DZ990L3I3Go7jm5v=s800-w800-h600" alt="Königsallee" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(2)"><div class="num nf">2</div><div>
+          <div class="stime">12:00 Uhr · 45 Min</div><div class="sname">Königsallee</div>
+          <div class="sdesc">Prachtboulevard mit Stadtgraben, Schwänen &amp; Luxusboutiquen.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPycINVKTlV1tB5Yh8dl9IUNHCpL9e6jhvP9L05Rh0hKLV3-Gs1UADMlig6vbUlpcKiO4afCV4zeJvdAVQrF2fICcwZ4dW-eb6-_tiTOYHsJankcm32IbPXmAhm4iD9DZ990L3I3Go7jm5v=s800-w800-h600" alt="Königsallee" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2269,6.7803,3)">
-          <div class="stop-num fri-color">3</div>
-          <div>
-            <div class="stop-time">13:00 Uhr · 30 Min</div>
-            <div class="stop-name">Kö-Bogen (Rem Koolhaas)</div>
-            <div class="stop-desc">Begrünte Fassade von Rem Koolhaas – spektakulärer Architekturbau. Bester Fotospot vom Corneliusplatz.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOfX_7cKr2zO__-znq06kqrzVQcdvFoycGH7vYGdXrs4RU_WEA-64F5PAli1JMEWhgOrhaSv-4BltixaeqihSaev_b5uD1zydamYjftX45r2uZqiASlbhh8HxYZpgljHOfM3pf_Y6cP0M8v3g=s800-w800-h600" alt="Kö-Bogen" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(3)"><div class="num nf">3</div><div>
+          <div class="stime">13:00 Uhr · 30 Min</div><div class="sname">Kö-Bogen (Rem Koolhaas)</div>
+          <div class="sdesc">Begrünte Fassade von Rem Koolhaas. Bester Fotospot vom Corneliusplatz.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOfX_7cKr2zO__-znq06kqrzVQcdvFoycGH7vYGdXrs4RU_WEA-64F5PAli1JMEWhgOrhaSv-4BltixaeqihSaev_b5uD1zydamYjftX45r2uZqiASlbhh8HxYZpgljHOfM3pf_Y6cP0M8v3g=s800-w800-h600" alt="Kö-Bogen" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2284,6.776,4)">
-          <div class="stop-num fri-color">4</div>
-          <div>
-            <div class="stop-time">13:30 Uhr · 90 Min</div>
-            <div class="stop-name">Kunstsammlung NRW – K20</div>
-            <div class="stop-desc">Weltklasse-Sammlung mit Klee, Picasso, Mondrian. Di–So 11–18 Uhr. Schwarzer Granitbau am Grabbeplatz.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/places/ANXAkqE5tUYBvHUjkpeRvSfHGESrSzHTieORDG5fHv_pj6j69TuVcrYk66432HR0EUIakxZbQ2K7ETKyt5PuPpq6heC6LaTbgaApTtY=s800-w800-h600" alt="K20" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(4)"><div class="num nf">4</div><div>
+          <div class="stime">13:30 Uhr · 90 Min</div><div class="sname">Kunstsammlung NRW – K20</div>
+          <div class="sdesc">Weltklasse-Sammlung: Klee, Picasso, Mondrian. Di–So 11–18 Uhr.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/places/ANXAkqE5tUYBvHUjkpeRvSfHGESrSzHTieORDG5fHv_pj6j69TuVcrYk66432HR0EUIakxZbQ2K7ETKyt5PuPpq6heC6LaTbgaApTtY=s800-w800-h600" alt="K20" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2268,6.7715,5)">
-          <div class="stop-num fri-color">5</div>
-          <div>
-            <div class="stop-time">16:00 Uhr · 3 Std</div>
-            <div class="stop-name">Altstadt &amp; Burgplatz</div>
-            <div class="stop-desc">Die längste Theke der Welt. Burgplatz mit Schlossturm, Rathausufer, Altbier in Zum Uerige, Füchschen oder Schlüssel.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMP20aiR_9aZb__RVpCU2YBZMzFujgeCrFwsJXTRE9YSsaP6zNLfI5HnPZI64LVaIxknyHlfDC6B07YL-4jW7UGtnboiPtI-oyJjjO3DODu2Tu2eLZpW5qIK2vAHjkk8_RE6xxQ8XKdfo13EwM=s800-w800-h600" alt="Altstadt Burgplatz" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(5)"><div class="num nf">5</div><div>
+          <div class="stime">16:00 Uhr · 2 Std</div><div class="sname">Altstadt &amp; Burgplatz</div>
+          <div class="sdesc">Die längste Theke der Welt. Burgplatz, Rathausufer, Altbier bei Zum Uerige oder Füchschen.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMP20aiR_9aZb__RVpCU2YBZMzFujgeCrFwsJXTRE9YSsaP6zNLfI5HnPZI64LVaIxknyHlfDC6B07YL-4jW7UGtnboiPtI-oyJjjO3DODu2Tu2eLZpW5qIK2vAHjkk8_RE6xxQ8XKdfo13EwM=s800-w800-h600" alt="Altstadt" onerror="this.style.display='none'">
+        </div></div>
+
+        <div class="card" onclick="flyTo(6)"><div class="num nf">6</div><div>
+          <div class="stime">21:00 Uhr · 60 Min</div><div class="sname">Rheinturm – Blaue Stunde</div>
+          <div class="sdesc">168 m hoch, 360°-Panorama. Zur blauen Stunde leuchtet die Skyline spektakulär.</div>
+          <div class="tag">✨ Blaue Stunde ~21 Uhr</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/places/ANXAkqEo1V-nHWlm_BQXi57e6HrtDDG_eiQKqyHgcwlljCww24T8IUg39_P8xe4F53iZpTizsbj6ThZPvgayprBHCHytvkw3aQDhVtM=s800-w800-h600" alt="Rheinturm" onerror="this.style.display='none'">
+        </div></div>
 
       </div>
     </div>
 
     <!-- SAMSTAG -->
-    <div class="day-section" id="day-sat">
-      <div class="day-header sat" onclick="toggleDay('sat')">
-        <div class="day-dot"></div>
-        <div class="day-title-block">
-          <div class="day-label">Tag 2 · Samstag 23.05.</div>
-          <div class="day-name">Rhein, Medienhafen &amp; Urban Art</div>
-        </div>
-        <span class="day-toggle" id="toggle-sat">▲</span>
+    <div class="day-sec">
+      <div class="day-hd sat" onclick="toggleDay('sat')">
+        <div class="dot"></div>
+        <div class="dtb"><div class="dlabel">Tag 2 · Samstag 23.05.</div><div class="dname">Rhein, Medienhafen &amp; Urban Art</div></div>
+        <span class="dtog" id="tog-sat">▲</span>
       </div>
-      <div class="stops-list" id="stops-sat">
+      <div id="day-sat">
 
-        <div class="stop-card" onclick="flyTo(51.2216,6.7681,6)">
-          <div class="stop-num sat-color">1</div>
-          <div>
-            <div class="stop-time">09:00 Uhr · 30 Min</div>
-            <div class="stop-name">Rheinpromenade</div>
-            <div class="stop-desc">Morgenspaziergang am Rheinufer Richtung Süden. Herrliche Stimmung, Blick aufs Wasser, noch wenig Betrieb.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPm0Lwm-Shnzvhdz7ycPwL7x7JsSyg6pqRbu8mfpCFpZ0UzXwDWiFe1JLZhqADZmneYT4Zg-S5dafLMy9YqDVkT18admnDvDYnNBMn8KwgUJarROsVgmjStF8ktlsGrVagUR_I_3BEk6Aj3ag=s800-w800-h600" alt="Rheinpromenade" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(7)"><div class="num ns">1</div><div>
+          <div class="stime">09:00 Uhr · 30 Min</div><div class="sname">Rheinpromenade</div>
+          <div class="sdesc">Morgenspaziergang am Rheinufer Richtung Süden. Herrliche Morgenstimmung.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPm0Lwm-Shnzvhdz7ycPwL7x7JsSyg6pqRbu8mfpCFpZ0UzXwDWiFe1JLZhqADZmneYT4Zg-S5dafLMy9YqDVkT18admnDvDYnNBMn8KwgUJarROsVgmjStF8ktlsGrVagUR_I_3BEk6Aj3ag=s800-w800-h600" alt="Rheinpromenade" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2179,6.7617,7)">
-          <div class="stop-num sat-color">2</div>
-          <div>
-            <div class="stop-time">10:00 Uhr · 60 Min</div>
-            <div class="stop-name">Rheinturm</div>
-            <div class="stop-desc">168 m hoch, 360°-Panorama über Düsseldorf. Öffnet 10 Uhr – früh kommen! Tickets: rheinturm.de</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/places/ANXAkqEo1V-nHWlm_BQXi57e6HrtDDG_eiQKqyHgcwlljCww24T8IUg39_P8xe4F53iZpTizsbj6ThZPvgayprBHCHytvkw3aQDhVtM=s800-w800-h600" alt="Rheinturm" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(8)"><div class="num ns">2</div><div>
+          <div class="stime">09:45 Uhr · 75 Min</div><div class="sname">Gehry Bauten – Medienhafen</div>
+          <div class="sdesc">Die 3 Tanzenden Häuser von Frank Gehry. Bester Fotospot von der Fußgängerbrücke.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZM_xf8B6BYhKJteM64mgO9mYAg8aanBEnQd8yxTKcbpD2UamXC58QN6dQHNJkE-Cr6gE5uSaqjz5r7KC6NpStWmoc3fldqcXvsca8zOidzRHeQ77mtpLEByIXrLYGSbTKNUAwRW9fZPuNJXTw=s800-w800-h600" alt="Gehry Bauten" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2162,6.7579,8)">
-          <div class="stop-num sat-color">3</div>
-          <div>
-            <div class="stop-time">11:00 Uhr · 75 Min</div>
-            <div class="stop-name">Gehry Bauten – Medienhafen</div>
-            <div class="stop-desc">Die 3 ikonischen Tanzenden Häuser von Frank Gehry. Bester Fotospot: von der Fußgängerbrücke. Ganzen Medienhafen erkunden.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZM_xf8B6BYhKJteM64mgO9mYAg8aanBEnQd8yxTKcbpD2UamXC58QN6dQHNJkE-Cr6gE5uSaqjz5r7KC6NpStWmoc3fldqcXvsca8zOidzRHeQ77mtpLEByIXrLYGSbTKNUAwRW9fZPuNJXTw=s800-w800-h600" alt="Gehry Bauten" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(9)"><div class="num ns">3</div><div>
+          <div class="stime">11:15 Uhr · 45 Min</div><div class="sname">Kunst im Tunnel (KIT)</div>
+          <div class="sdesc">Zeitgenössische Kunst im ehemaligen Rheintunnel. Nur 4 € Eintritt.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZN1NhZsSOc-mZ1-vk5g6fZmUVjPrhoPlvTGDKUupBRwWdAwCTmU5TIYEGc1daFSn8IHDaI-YIiSsifV5tyQd42-ZZwxfjOOGinCX3zrDvlLgO0AD_c561tg6OZrMusZoPMQqnYKpu_2THcpzw=s800-w800-h600" alt="Kunst im Tunnel" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2199,6.7668,9)">
-          <div class="stop-num sat-color">4</div>
-          <div>
-            <div class="stop-time">12:30 Uhr · 45 Min</div>
-            <div class="stop-name">Kunst im Tunnel (KIT)</div>
-            <div class="stop-desc">Zeitgenössische Kunst im ehemaligen Rheintunnel. Nur 4 € Eintritt. Vorher Ausstellung auf kunst-im-tunnel.de checken!</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZN1NhZsSOc-mZ1-vk5g6fZmUVjPrhoPlvTGDKUupBRwWdAwCTmU5TIYEGc1daFSn8IHDaI-YIiSsifV5tyQd42-ZZwxfjOOGinCX3zrDvlLgO0AD_c561tg6OZrMusZoPMQqnYKpu_2THcpzw=s800-w800-h600" alt="Kunst im Tunnel" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(10)"><div class="num ns">4</div><div>
+          <div class="stime">13:00 Uhr · 75 Min</div><div class="sname">KD Rheinschifffahrt</div>
+          <div class="sdesc">~1 Std Rundfahrt. Skyline, Rheinturm &amp; Medienhafen vom Wasser. Tickets: k-d.com</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/places/ANXAkqFdUyOwJN9_kNcsR8lagc1zNOkHdAHNGhjjwHAfDqmCVyYdJ2Ese7vcX-CI6Bx1gkqbVbP3eZklbYchT-jFCxvS01pM8s44aa0=s800-w800-h583" alt="Schifffahrt" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2269,6.7704,10)">
-          <div class="stop-num sat-color">5</div>
-          <div>
-            <div class="stop-time">14:00 Uhr · 75 Min</div>
-            <div class="stop-name">KD Rheinschifffahrt</div>
-            <div class="stop-desc">~1 Stunde Rundfahrt. Blick auf Skyline, Rheinturm &amp; Medienhafen vom Wasser. Tickets vorab buchen: k-d.com</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/places/ANXAkqFdUyOwJN9_kNcsR8lagc1zNOkHdAHNGhjjwHAfDqmCVyYdJ2Ese7vcX-CI6Bx1gkqbVbP3eZklbYchT-jFCxvS01pM8s44aa0=s800-w800-h583" alt="KD Schifffahrt" onerror="this.style.display='none'">
-          </div>
-        </div>
-
-        <div class="stop-card" onclick="flyTo(51.2109,6.8041,11)">
-          <div class="stop-num sat-color">6</div>
-          <div>
-            <div class="stop-time">16:00 Uhr · 60 Min</div>
-            <div class="stop-name">Hall of Fame Oberbilk – Sonnenpark</div>
-            <div class="stop-desc">Düsseldorfs größte legale Graffiti-Fläche. Beeindruckende Wandbilder, freier Eintritt. Schmiedestraße 43.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOpkvXQS3V_taVVePPRzq2KsPG0RuxaV3DcaR-42diHkqn8g-aVGA69CaLE_u1J4L8AxyHxLKXGIOpmcFi9GBgINNvsIj5M_GEwbswWpo6gOAC9ryzs8OyacFW5l_Oida_q2cmby1s6YeXifmApT2uGLA=s800-w800-h600" alt="Hall of Fame Oberbilk" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(11)"><div class="num ns">5</div><div>
+          <div class="stime">15:00 Uhr · 60 Min</div><div class="sname">Hall of Fame Oberbilk – Sonnenpark</div>
+          <div class="sdesc">Düsseldorfs größte legale Graffiti-Fläche. Riesige Wandbilder, freier Eintritt.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOpkvXQS3V_taVVePPRzq2KsPG0RuxaV3DcaR-42diHkqn8g-aVGA69CaLE_u1J4L8AxyHxLKXGIOpmcFi9GBgINNvsIj5M_GEwbswWpo6gOAC9ryzs8OyacFW5l_Oida_q2cmby1s6YeXifmApT2uGLA=s800-w800-h600" alt="Hall of Fame" onerror="this.style.display='none'">
+        </div></div>
 
       </div>
     </div>
 
     <!-- SONNTAG -->
-    <div class="day-section" id="day-sun">
-      <div class="day-header sun" onclick="toggleDay('sun')">
-        <div class="day-dot"></div>
-        <div class="day-title-block">
-          <div class="day-label">Tag 3 · Sonntag 24.05. · Abflug 19:15</div>
-          <div class="day-name">Flanieren &amp; Abreise</div>
-        </div>
-        <span class="day-toggle" id="toggle-sun">▲</span>
+    <div class="day-sec">
+      <div class="day-hd sun" onclick="toggleDay('sun')">
+        <div class="dot"></div>
+        <div class="dtb"><div class="dlabel">Tag 3 · Sonntag 24.05. · Check-out 16:30 · Abflug 19:15</div><div class="dname">Nordpark &amp; Altstadt-Abschluss</div></div>
+        <span class="dtog" id="tog-sun">▲</span>
       </div>
-      <div class="stops-list" id="stops-sun">
+      <div id="day-sun">
 
-        <div class="stop-card" onclick="flyTo(51.2237,6.788,12)">
-          <div class="stop-num sun-color">1</div>
-          <div>
-            <div class="stop-time">09:30 Uhr · 60 Min</div>
-            <div class="stop-name">Little Tokyo – Brunch</div>
-            <div class="stop-desc">Letzter japanischer Brunch – Onigiri, Matcha-Latte und Takoyaki zum Abschluss.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPqyR9dSItX_eviNObXG8K7eULXP_GsklwK3nDXhe-DXUTQ5VmUXhzcUxOEt1GVYeI-tM60krUFARb6wC0OBC0SPr0UdwFrEhsV61UPAqFeNN8DF-TVrSyPr3q3DvVUI74StU5RpniWyiKzP5M=s800-w800-h600" alt="Little Tokyo" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(12)"><div class="num nu">1</div><div>
+          <div class="stime">09:00 Uhr · 90 Min</div><div class="sname">Nordpark &amp; Japanischer Garten</div>
+          <div class="sdesc">Düsseldorfs schönster Park – japanischer Garten, Fontänen, Schmetterlingswiesen. Eintritt frei.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZNJwpNFJlz2C7qNkCWXZMi5FVaRhM3pGRqpjJwcVHI3R3x8g8H0-d4e5e5xA6G2pZjM3YJt4qPJI3hJjIU3z-YZrZvFl6kDjUo0B4yFk7u1g2oF3uZkX8c_p-ZDRE7SkmLHKQAHwlVQ5rTQ=s800-w800-h600" alt="Nordpark" onerror="this.src='https://lh3.googleusercontent.com/places/ANXAkqGS3z2RdVxuGhk2MJ5e5pQ2Fc0I_0U3TRqrJj0LOHX1b_K8j4D3TY3nVf4MeAWB4G9y_2BxEAE3-fBBL3vgJ4n9D8KxiY=s800-w800-h600'; this.onerror=()=>this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2219,6.7793,13)">
-          <div class="stop-num sun-color">2</div>
-          <div>
-            <div class="stop-time">10:45 Uhr · 45 Min</div>
-            <div class="stop-name">Königsallee – Sonntagspromenade</div>
-            <div class="stop-desc">Sonntags besonders ruhig – Stadtgraben mit Schwänen, Gärten in voller Blüte.</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZM-ILE2nPFdZCRW7naKbCweCQU4ZDXHz6iFUdDnN1Wy_DvoI85fNgxgn74Q1dhC2yD3wfw31wXWZujnsA8Dl9P1ulIx49Fy-WCftmKcusK1EmJcfl2pAliSm-zNEuYC6Z-9z0KU-CksgCAs0g=s800-w800-h600" alt="Königsallee Sonntag" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(13)"><div class="num nu">2</div><div>
+          <div class="stime">11:00 Uhr · 45 Min</div><div class="sname">Königsallee – Sonntagspromenade</div>
+          <div class="sdesc">Sonntags besonders ruhig – Stadtgraben mit Schwänen, Gärten in voller Blüte.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPycINVKTlV1tB5Yh8dl9IUNHCpL9e6jhvP9L05Rh0hKLV3-Gs1UADMlig6vbUlpcKiO4afCV4zeJvdAVQrF2fICcwZ4dW-eb6-_tiTOYHsJankcm32IbPXmAhm4iD9DZ990L3I3Go7jm5v=s800-w800-h600" alt="Königsallee Sonntag" onerror="this.style.display='none'">
+        </div></div>
 
-        <div class="stop-card" onclick="flyTo(51.2268,6.7715,14)">
-          <div class="stop-num sun-color">3</div>
-          <div>
-            <div class="stop-time">11:30 Uhr · 2 Std</div>
-            <div class="stop-name">Altstadt – Abschlussbummel</div>
-            <div class="stop-desc">Souvenirs, Mittagessen am Rathausufer mit Rheinblick. Gegen 14 Uhr Richtung Flughafen (S-Bahn ~15 Min).</div>
-            <img class="stop-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMuY1rN7KMgZxLswn-9PREZgyc1kzMlDs4UozhGdUpTSHTTW0edl7swRVZ1WqafPwJ2l3Qed6tTT57fgkJhzmJgsMbmTrHL79JIEGI6kLiMCEAO2T6cfP2vRKLU6vQpB95vgBd5IB0Xbxmz-g=s800-w800-h600" alt="Altstadt Abschluss" onerror="this.style.display='none'">
-          </div>
-        </div>
+        <div class="card" onclick="flyTo(14)"><div class="num nu">3</div><div>
+          <div class="stime">12:00 Uhr · 2 Std</div><div class="sname">Altstadt – Abschlussbummel</div>
+          <div class="sdesc">Letzte Souvenirs, Mittagessen am Rathausufer mit Rheinblick.</div>
+          <img class="simg" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMP20aiR_9aZb__RVpCU2YBZMzFujgeCrFwsJXTRE9YSsaP6zNLfI5HnPZI64LVaIxknyHlfDC6B07YL-4jW7UGtnboiPtI-oyJjjO3DODu2Tu2eLZpW5qIK2vAHjkk8_RE6xxQ8XKdfo13EwM=s800-w800-h600" alt="Altstadt Abschluss" onerror="this.style.display='none'">
+        </div></div>
+
+        <div class="card" onclick="flyTo(15)"><div class="num nu">🏨</div><div>
+          <div class="stime">14:30 Uhr</div><div class="sname">Check-out &amp; Abreise</div>
+          <div class="sdesc">Check-out bis 16:30 Uhr. S-Bahn ab Hbf zum Flughafen ~15 Min. Für 19:15 Abflug spätestens 17:15 am Gate.</div>
+        </div></div>
 
       </div>
     </div>
 
-  </div><!-- /sidebar -->
-</div><!-- /main-layout -->
+  </div>
+</div>
 
 <script>
-// ---- DATA ----
 const stops = [
-  // FREITAG (blau) – index 0–5
-  { lat:51.2239, lng:6.7871, day:'fri', time:'10:00', name:'Me and All Hotel', img:'https://lh3.googleusercontent.com/places/ANXAkqGWnWb7Chgskv-KRW405DTf_7yoaQPnLVKvPqzWKIUe4hjw-hx3jhxBXFASuLpjNGdaAtSeYE_6TZ8rTBgZrQ7wGeg0615QsMo=s400-w400-h300', note:'Check-in & Gepäck abgeben' },
-  { lat:51.2237, lng:6.7880, day:'fri', time:'10:30', name:'Little Tokyo', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZMuSGbNSqBt3JbGoBlB0f8DpIvX6qpFRwwwqp2vCF9C4KpLbDQHQLw5mDfucrK6fDOSKx_ygMATBkhMRj2AAB1S8dHlONOUs_HpOliJdmAMH-sy5JYhP4eAr5--_n15DbZbbKfgmOtWnm47DC0=s400-w400-h300', note:'Europas größtes japanisches Viertel' },
-  { lat:51.2219, lng:6.7793, day:'fri', time:'12:00', name:'Königsallee', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZPycINVKTlV1tB5Yh8dl9IUNHCpL9e6jhvP9L05Rh0hKLV3-Gs1UADMlig6vbUlpcKiO4afCV4zeJvdAVQrF2fICcwZ4dW-eb6-_tiTOYHsJankcm32IbPXmAhm4iD9DZ990L3I3Go7jm5v=s400-w400-h300', note:'Prachtboulevard mit Stadtgraben' },
-  { lat:51.2269, lng:6.7803, day:'fri', time:'13:00', name:'Kö-Bogen', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZOfX_7cKr2zO__-znq06kqrzVQcdvFoycGH7vYGdXrs4RU_WEA-64F5PAli1JMEWhgOrhaSv-4BltixaeqihSaev_b5uD1zydamYjftX45r2uZqiASlbhh8HxYZpgljHOfM3pf_Y6cP0M8v3g=s400-w400-h300', note:'Rem Koolhaas Architektur' },
-  { lat:51.2284, lng:6.7760, day:'fri', time:'13:30', name:'Kunstsammlung K20', img:'https://lh3.googleusercontent.com/places/ANXAkqE5tUYBvHUjkpeRvSfHGESrSzHTieORDG5fHv_pj6j69TuVcrYk66432HR0EUIakxZbQ2K7ETKyt5PuPpq6heC6LaTbgaApTtY=s400-w400-h300', note:'Klee, Picasso, Mondrian' },
-  { lat:51.2268, lng:6.7715, day:'fri', time:'16:00', name:'Altstadt & Burgplatz', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZMP20aiR_9aZb__RVpCU2YBZMzFujgeCrFwsJXTRE9YSsaP6zNLfI5HnPZI64LVaIxknyHlfDC6B07YL-4jW7UGtnboiPtI-oyJjjO3DODu2Tu2eLZpW5qIK2vAHjkk8_RE6xxQ8XKdfo13EwM=s400-w400-h300', note:'Längste Theke der Welt!' },
-  // SAMSTAG (grün) – index 6–11
-  { lat:51.2216, lng:6.7681, day:'sat', time:'09:00', name:'Rheinpromenade', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZPm0Lwm-Shnzvhdz7ycPwL7x7JsSyg6pqRbu8mfpCFpZ0UzXwDWiFe1JLZhqADZmneYT4Zg-S5dafLMy9YqDVkT18admnDvDYnNBMn8KwgUJarROsVgmjStF8ktlsGrVagUR_I_3BEk6Aj3ag=s400-w400-h300', note:'Morgenspaziergang am Rheinufer' },
-  { lat:51.2179, lng:6.7617, day:'sat', time:'10:00', name:'Rheinturm', img:'https://lh3.googleusercontent.com/places/ANXAkqEo1V-nHWlm_BQXi57e6HrtDDG_eiQKqyHgcwlljCww24T8IUg39_P8xe4F53iZpTizsbj6ThZPvgayprBHCHytvkw3aQDhVtM=s400-w400-h300', note:'360° Panorama auf 168 m' },
-  { lat:51.2162, lng:6.7579, day:'sat', time:'11:00', name:'Gehry Bauten', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZM_xf8B6BYhKJteM64mgO9mYAg8aanBEnQd8yxTKcbpD2UamXC58QN6dQHNJkE-Cr6gE5uSaqjz5r7KC6NpStWmoc3fldqcXvsca8zOidzRHeQ77mtpLEByIXrLYGSbTKNUAwRW9fZPuNJXTw=s400-w400-h300', note:'Tanzende Häuser im Medienhafen' },
-  { lat:51.2199, lng:6.7668, day:'sat', time:'12:30', name:'Kunst im Tunnel', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZN1NhZsSOc-mZ1-vk5g6fZmUVjPrhoPlvTGDKUupBRwWdAwCTmU5TIYEGc1daFSn8IHDaI-YIiSsifV5tyQd42-ZZwxfjOOGinCX3zrDvlLgO0AD_c561tg6OZrMusZoPMQqnYKpu_2THcpzw=s400-w400-h300', note:'Zeitgenössische Kunst · 4 €' },
-  { lat:51.2269, lng:6.7704, day:'sat', time:'14:00', name:'KD Rheinschifffahrt', img:'https://lh3.googleusercontent.com/places/ANXAkqFdUyOwJN9_kNcsR8lagc1zNOkHdAHNGhjjwHAfDqmCVyYdJ2Ese7vcX-CI6Bx1gkqbVbP3eZklbYchT-jFCxvS01pM8s44aa0=s400-w400-h300', note:'Rundfahrt ~1 Std auf dem Rhein' },
-  { lat:51.2109, lng:6.8041, day:'sat', time:'16:00', name:'Hall of Fame Oberbilk', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZOpkvXQS3V_taVVePPRzq2KsPG0RuxaV3DcaR-42diHkqn8g-aVGA69CaLE_u1J4L8AxyHxLKXGIOpmcFi9GBgINNvsIj5M_GEwbswWpo6gOAC9ryzs8OyacFW5l_Oida_q2cmby1s6YeXifmApT2uGLA=s400-w400-h300', note:'Graffiti Hall of Fame · freier Eintritt' },
-  // SONNTAG (rot) – index 12–14
-  { lat:51.2237, lng:6.7880, day:'sun', time:'09:30', name:'Little Tokyo – Brunch', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZPqyR9dSItX_eviNObXG8K7eULXP_GsklwK3nDXhe-DXUTQ5VmUXhzcUxOEt1GVYeI-tM60krUFARb6wC0OBC0SPr0UdwFrEhsV61UPAqFeNN8DF-TVrSyPr3q3DvVUI74StU5RpniWyiKzP5M=s400-w400-h300', note:'Letzter japanischer Brunch' },
-  { lat:51.2219, lng:6.7793, day:'sun', time:'10:45', name:'Königsallee – Sonntag', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZM-ILE2nPFdZCRW7naKbCweCQU4ZDXHz6iFUdDnN1Wy_DvoI85fNgxgn74Q1dhC2yD3wfw31wXWZujnsA8Dl9P1ulIx49Fy-WCftmKcusK1EmJcfl2pAliSm-zNEuYC6Z-9z0KU-CksgCAs0g=s400-w400-h300', note:'Ruhige Sonntagspromenade' },
-  { lat:51.2268, lng:6.7715, day:'sun', time:'11:30', name:'Altstadt – Abschlussbummel', img:'https://lh3.googleusercontent.com/place-photos/AJRVUZMuY1rN7KMgZxLswn-9PREZgyc1kzMlDs4UozhGdUpTSHTTW0edl7swRVZ1WqafPwJ2l3Qed6tTT57fgkJhzmJgsMbmTrHL79JIEGI6kLiMCEAO2T6cfP2vRKLU6vQpB95vgBd5IB0Xbxmz-g=s400-w400-h300', note:'Souvenirs & Mittag am Rhein · Abreise ~14 Uhr' },
+  {lat:51.2239,lng:6.7871,day:'fri',time:'10:00',name:'Me and All Hotel',          note:'Check-in & Gepäck abgeben'},
+  {lat:51.2237,lng:6.7880,day:'fri',time:'10:30',name:'Little Tokyo',              note:'Europas größtes japanisches Viertel'},
+  {lat:51.2219,lng:6.7793,day:'fri',time:'12:00',name:'Königsallee',               note:'Prachtboulevard mit Stadtgraben'},
+  {lat:51.2269,lng:6.7803,day:'fri',time:'13:00',name:'Kö-Bogen',                 note:'Rem Koolhaas Architektur'},
+  {lat:51.2284,lng:6.7760,day:'fri',time:'13:30',name:'Kunstsammlung K20',         note:'Klee, Picasso, Mondrian'},
+  {lat:51.2268,lng:6.7715,day:'fri',time:'16:00',name:'Altstadt & Burgplatz',      note:'Längste Theke der Welt!'},
+  {lat:51.2179,lng:6.7617,day:'fri',time:'21:00',name:'Rheinturm – Blaue Stunde', note:'360° Panorama zur Blauen Stunde'},
+  {lat:51.2216,lng:6.7681,day:'sat',time:'09:00',name:'Rheinpromenade',            note:'Morgenspaziergang am Rheinufer'},
+  {lat:51.2162,lng:6.7579,day:'sat',time:'09:45',name:'Gehry Bauten',              note:'Tanzende Häuser im Medienhafen'},
+  {lat:51.2199,lng:6.7668,day:'sat',time:'11:15',name:'Kunst im Tunnel',           note:'Zeitgenössische Kunst · 4 €'},
+  {lat:51.2269,lng:6.7704,day:'sat',time:'13:00',name:'KD Rheinschifffahrt',       note:'Rundfahrt ~1 Std auf dem Rhein'},
+  {lat:51.2109,lng:6.8041,day:'sat',time:'15:00',name:'Hall of Fame Oberbilk',     note:'Graffiti Hall of Fame · freier Eintritt'},
+  {lat:51.2561,lng:6.7471,day:'sun',time:'09:00',name:'Nordpark & Japan. Garten',  note:'Düsseldorfs schönster Park · frei'},
+  {lat:51.2219,lng:6.7793,day:'sun',time:'11:00',name:'Königsallee – Sonntag',     note:'Ruhige Sonntagspromenade'},
+  {lat:51.2268,lng:6.7715,day:'sun',time:'12:00',name:'Altstadt – Abschluss',      note:'Souvenirs & Mittag am Rhein'},
+  {lat:51.2239,lng:6.7871,day:'sun',time:'14:30',name:'Check-out & Abreise',       note:'Check-out 16:30 · S-Bahn ~15 Min'},
 ];
 
-const colors = { fri: '#2563eb', sat: '#16a34a', sun: '#dc2626' };
-const dayNums = { fri: {}, sat: {}, sun: {} };
+const CLR={fri:'#2563eb',sat:'#16a34a',sun:'#dc2626'};
+const map=L.map('map',{zoomControl:true}).setView([51.232,6.773],13);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(map);
 
-// ---- MAP INIT ----
-const map = L.map('map', { zoomControl: true }).setView([51.222, 6.775], 14);
-
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap © CARTO',
-  maxZoom: 19
-}).addTo(map);
-
-// ---- CUSTOM MARKER ----
-function makeIcon(color, num) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
-    <path d="M16 0C7.163 0 0 7.163 0 16c0 10 16 26 16 26S32 26 32 16C32 7.163 24.837 0 16 0z" fill="${color}"/>
-    <circle cx="16" cy="16" r="9" fill="white"/>
-    <text x="16" y="20.5" text-anchor="middle" font-size="10" font-weight="700" font-family="DM Sans,sans-serif" fill="${color}">${num}</text>
-  </svg>`;
-  return L.divIcon({
-    html: svg,
-    iconSize: [32, 42],
-    iconAnchor: [16, 42],
-    popupAnchor: [0, -44],
-    className: ''
-  });
+function makeIcon(color,num){
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42"><path d="M16 0C7.163 0 0 7.163 0 16c0 10 16 26 16 26S32 26 32 16C32 7.163 24.837 0 16 0z" fill="${color}"/><circle cx="16" cy="16" r="9" fill="white"/><text x="16" y="20.5" text-anchor="middle" font-size="9.5" font-weight="700" font-family="sans-serif" fill="${color}">${num}</text></svg>`;
+  return L.divIcon({html:s,iconSize:[32,42],iconAnchor:[16,42],popupAnchor:[0,-44],className:''});
 }
 
-// ---- PLACE MARKERS ----
-const markers = [];
-const dayCounters = { fri: 0, sat: 0, sun: 0 };
-
-stops.forEach((s, i) => {
-  dayCounters[s.day]++;
-  const num = dayCounters[s.day];
-  const marker = L.marker([s.lat, s.lng], { icon: makeIcon(colors[s.day], num) }).addTo(map);
-  const popupHtml = `
-    <img class="popup-img" src="${s.img}" alt="${s.name}" onerror="this.style.display='none'">
-    <div class="popup-body">
-      <div class="popup-time">${s.time} Uhr</div>
-      <div class="popup-name">${s.name}</div>
-      <div class="popup-note">${s.note}</div>
-    </div>`;
-  marker.bindPopup(popupHtml, { maxWidth: 240 });
-  markers.push(marker);
+const markers=[];
+const cnt={fri:0,sat:0,sun:0};
+stops.forEach((s,i)=>{
+  cnt[s.day]++;
+  const m=L.marker([s.lat,s.lng],{icon:makeIcon(CLR[s.day],cnt[s.day])}).addTo(map);
+  m.bindPopup(`<div class="pb"><div class="pt">${s.time} Uhr</div><div class="pn">${s.name}</div><div class="pd">${s.note}</div></div>`,{maxWidth:220});
+  markers.push(m);
 });
 
-// ---- POLYLINES ----
-const friCoords = stops.filter(s => s.day === 'fri').map(s => [s.lat, s.lng]);
-const satCoords = stops.filter(s => s.day === 'sat').map(s => [s.lat, s.lng]);
-const sunCoords = stops.filter(s => s.day === 'sun').map(s => [s.lat, s.lng]);
+['fri','sat','sun'].forEach(day=>{
+  const coords=stops.filter(s=>s.day===day).map(s=>[s.lat,s.lng]);
+  L.polyline(coords,{color:CLR[day],weight:2.5,opacity:.45,dashArray:'6 5'}).addTo(map);
+});
 
-L.polyline(friCoords, { color: colors.fri, weight: 2.5, opacity: 0.5, dashArray: '6 5' }).addTo(map);
-L.polyline(satCoords, { color: colors.sat, weight: 2.5, opacity: 0.5, dashArray: '6 5' }).addTo(map);
-L.polyline(sunCoords, { color: colors.sun, weight: 2.5, opacity: 0.5, dashArray: '6 5' }).addTo(map);
-
-// ---- FLY TO FUNCTION ----
-function flyTo(lat, lng, idx) {
-  map.flyTo([lat, lng], 16, { duration: 0.8 });
-  setTimeout(() => markers[idx].openPopup(), 700);
-  document.querySelectorAll('.stop-card').forEach((el, i) => {
-    el.classList.toggle('active', i === idx);
-  });
+function flyTo(idx){
+  const s=stops[idx];
+  map.flyTo([s.lat,s.lng],16,{duration:.8});
+  setTimeout(()=>markers[idx].openPopup(),700);
+  document.querySelectorAll('.card').forEach((el,i)=>el.classList.toggle('active',i===idx));
+  if(window.innerWidth<=700) document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-// ---- TOGGLE DAYS ----
-function toggleDay(day) {
-  const el = document.getElementById('stops-' + day);
-  const tog = document.getElementById('toggle-' + day);
-  const hidden = el.style.display === 'none';
-  el.style.display = hidden ? '' : 'none';
-  tog.textContent = hidden ? '▲' : '▼';
+function toggleDay(day){
+  const el=document.getElementById('day-'+day);
+  const tog=document.getElementById('tog-'+day);
+  const hidden=el.style.display==='none';
+  el.style.display=hidden?'':'none';
+  tog.textContent=hidden?'▲':'▼';
 }
 </script>
 </body>
